@@ -1,22 +1,21 @@
 # Weather research and Kalshi on Cold Red Gate
 
-The weather collector receives File 0.8.2 for packed in-memory content-index
-coordinates and streamed legacy index reads. Existing pack formats, addresses,
-state references and archive/restore behavior remain readable. This reduces
-index heap demand without changing forecast or settlement admission. Kalshi
-0.1.58 is the exact existing client supplier. A native received application
-must qualify the complete graph before replacing the scheduled collector.
+The weather collector receives File 0.8.2 for packed in-memory content-index coordinates and streamed legacy index reads.
+Existing pack formats, addresses,
+state references and archive/restore behavior remain readable.
+This reduces index heap demand without changing forecast or settlement admission.
+Kalshi 0.1.58 is the exact existing client supplier.
+A native received application must qualify the complete graph before replacing the scheduled collector.
 
-The existing fast index publisher keeps a qualified pre-measurement forecast during
-the measurement-to-close window, at most five minutes, when the current exact rules,
+The existing fast index publisher keeps a qualified pre-measurement forecast during the measurement-to-close window, at most five minutes, when the current exact rules,
 certified law and calibration still match and no contract blocker is present.
-It retains the original model probabilities, issue/availability clocks and source
-archive references; the original forecast surface must remain within twenty minutes.
-Current source-scoped grades requalify the same models, expired model declarations
-drop, and the original market anchor expires on its own twenty-minute clock.
-New qualified predictions or truth replace old rows. Changed rules/calibration,
-blocked sources and closed markets cannot retain them. Republishing does not renew
-the original forecast clock, and pending index observations do not become truth.
+It retains the original model probabilities, issue/availability clocks and source archive references;
+the original forecast surface must remain within twenty minutes.
+Current source-scoped grades requalify the same models, expired model declarations drop, and the original market anchor expires on its own twenty-minute clock.
+New qualified predictions or truth replace old rows.
+Changed rules/calibration,
+blocked sources and closed markets cannot retain them.
+Republishing does not renew the original forecast clock, and pending index observations do not become truth.
 
 The existing `kalshi-weather-forecast` / `kalshi-weather-score` operations and `forecast-weather-markets-cli.mjs run|score|calibration` keep their configured NWS model, semantic journal, calibration and paper-sizing behavior. The general forecasting daily cycle continues to consume those records.
 
@@ -30,22 +29,19 @@ Weather observations are not settlement truth. The live contracts inspected on O
 
 ## Adaptive reasoning cadence (2026-10-12)
 
-The supplemental weather collector now exposes a read-only IANA-zone phase plan and
-an optional cadence-gated entrypoint. The scientific heuristic proposed for
-daily temperature extremes is **hourly at each station's local HH:00**, switching
-to **every five minutes between 14:30 and 17:30 local civil time, inclusive**.
-The peak window is a research-attention policy, not an assertion that the
-maximum has occurred or that extremes cannot happen overnight. In contrast,
-the actual station climate-report day may be defined using **local standard
-time**; that remains governed by each contract's source rules and is never
-replaced by the scheduling clock. Arizona and daylight saving changes use
-IANA time zones, never fixed US UTC offsets.
+The supplemental weather collector now exposes a read-only IANA-zone phase plan and an optional cadence-gated entrypoint.
+The scientific heuristic proposed for daily temperature extremes is **hourly at each station's local HH:00**, switching to **every five minutes between 14:30 and 17:30 local civil time, inclusive**.
+The peak window is a research-attention policy, not an assertion that the maximum has occurred or that extremes cannot happen overnight.
+In contrast,
+the actual station climate-report day may be defined using **local standard time**;
+that remains governed by each contract's source rules and is never replaced by the scheduling clock.
+Arizona and daylight saving changes use IANA time zones, never fixed US UTC offsets.
 
 The policy is in the existing forecasting package:
 [weather-reasoning-cadence.mjs](src/weather-reasoning-cadence.mjs).
-Its zone list is derived from the established temperature-market series
-registry and additional live contract bindings. A market in an unusual zone
-widens this list automatically. No second list of cities, weather models,
+Its zone list is derived from the established temperature-market series registry and additional live contract bindings.
+A market in an unusual zone widens this list automatically.
+No second list of cities, weather models,
 probabilities, source truths or autonomous schedulers has been invented.
 
 From the already-pinned weather runtime and its state root:
@@ -54,39 +50,33 @@ From the already-pinned weather runtime and its state root:
     node apps/weather.mjs cadence-cycle
 
 Pass `--state DIR` to either command when working against a non-default weather state root.
-The plan is read-only: current due local zones, the UTC five-minute slot,
-next slots and policy. The gated cycle invokes the exact same existing
-runWeatherCycle, weather-cycle lock, evidence archive, source collection,
-forecast surface and settlement grading. It does **not** place orders.
-One completed acquisition started during a slot satisfies that slot; a
-cycle that merely *finished* after the slot began does not, because its
-weather sources could have been collected before the slot opened.
+The plan is read-only:
+current due local zones, the UTC five-minute slot,
+next slots and policy.
+The gated cycle invokes the exact same existing runWeatherCycle, weather-cycle lock, evidence archive, source collection,
+forecast surface and settlement grading.
+It does **not** place orders.
+One completed acquisition started during a slot satisfies that slot;
+a cycle that merely *finished* after the slot began does not, because its weather sources could have been collected before the slot opened.
 Missing source-start timestamps do not certify that a slot was covered.
-If a run is already in progress the existing single-flight lock suppresses
-overlap, and missed slots are not backfilled as independent forecasts.
+If a run is already in progress the existing single-flight lock suppresses overlap, and missed slots are not backfilled as independent forecasts.
 
-**Deployment receiver requirement.** The previously documented host timer
-starts full cycles ten minutes after the previous completion. That existing
-timer does *not* execute this new five-minute behavior just because the code
-is committed. For actual operation, update the **existing** host trigger to
-invoke cadence-cycle on one UTC five-minute wall-clock grid (e.g. one
-systemd OnCalendar every five minutes), replacing rather than multiplying
-the prior ten-minute trigger. Verify the running installed release exposes
-the new CLI before changing the trigger; do not add a parallel weather
-timer or schedule ChatGPT tasks at unsupported five-minute frequency.
-Observe duplicate suppression, completion time, provider rate limits and
-the source-availability stamps before declaring five-minute production
-receiving. Keep the ordinary cycle entrypoint unchanged as rollback.
+**Deployment receiver requirement.**
+The previously documented host timer starts full cycles ten minutes after the previous completion.
+That existing timer does *not* execute this new five-minute behavior just because the code is committed.
+For actual operation, update the **existing** host trigger to invoke cadence-cycle on one UTC five-minute wall-clock grid (e.g. one systemd OnCalendar every five minutes), replacing rather than multiplying the prior ten-minute trigger.
+Verify the running installed release exposes the new CLI before changing the trigger;
+do not add a parallel weather timer or schedule ChatGPT tasks at unsupported five-minute frequency.
+Observe duplicate suppression, completion time, provider rate limits and the source-availability stamps before declaring five-minute production receiving.
+Keep the ordinary cycle entrypoint unchanged as rollback.
 
-The current single-flight collector is **whole-venue**: the due-time-zone
-list decides *whether* to run the global collector, not which stations it
-fetches inside a successful run. Thus a five-minute NYC peak tick may also
-revisit Chicago's markets. This is intentionally conservative for
-downstream correctness; physical per-zone selective acquisition and
-conditional incremental modeling are separate future optimizations.
+The current single-flight collector is **whole-venue**:
+the due-time-zone list decides *whether* to run the global collector, not which stations it fetches inside a successful run.
+Thus a five-minute NYC peak tick may also revisit Chicago's markets.
+This is intentionally conservative for downstream correctness;
+physical per-zone selective acquisition and conditional incremental modeling are separate future optimizations.
 Five-minute reasoning does not imply five-minute upstream weather reports:
-duplicate observations carry their actual receipt times, and a repeated
-look at one city-day does not create an independent validation case.
+duplicate observations carry their actual receipt times, and a repeated look at one city-day does not create an independent validation case.
 
 ## Station science without a market
 
@@ -141,20 +131,21 @@ The existing source publisher now archives each original index packet, prepares 
 NOAA NBH supplies 25 hourly TMP/TSD points alongside the existing three-hour NBS, LAMP and NWS products. TSD is converted from standard deviation to Student-t scale. Index uncertainty uses a common station shock without independence-based narrowing; sensor proxies and the optional recent-reading innovation with uncalibrated three-hour decay remain explicit experiments. Contract probabilities preserve 0.01F rounding rather than daily integer rounding. Verification uses the latest eligible canonical index minute at/before the target, within 60 minutes, and checks local receipt deadlines, quorum and the configuration available at forecast time. Backfilled and late readings remain evidence but cannot become canonical truth.
 
 Certified index methodology and operational configuration identifiers are distinct.
-All four original documents authorize prospective offset refreshes as new published
-configuration records under Section 6; Section 9 calls those updates operation,
-not amendments. The certified PDF's roster, base weights, quorum, 300-second
-receipt deadline and precision bind the index. A selected original city API
-configuration must retain that roster and those weights, contain finite offsets
-and their weighted city reference, and be published no later than its effective
-time and available before use. Its actual identifier and vector remain in the
-source law and calibration cohort; identifier prefixes do not establish a conflict.
+All four original documents authorize prospective offset refreshes as new published configuration records under Section 6;
+Section 9 calls those updates operation,
+not amendments.
+The certified PDF's roster, base weights, quorum, 300-second receipt deadline and precision bind the index.
+A selected original city API configuration must retain that roster and those weights, contain finite offsets
+and their weighted city reference, and be published no later than its effective time and available before use.
+Its actual identifier and vector remain in the source law and calibration cohort;
+identifier prefixes do not establish a conflict.
 Chicago's retained seven-record history begins with the certified initial vector
 and preserves its roster and weights through the prospective weekly updates,
-although its operational identifiers retain v1.0 and the PDF initial identifier
-is v1.1. Those identifiers are preserved without relabeling. Roster, base-weight
-or other fixed-parameter changes require certified amendment authority. Original
-source fixtures remain under `data/records/2026-10-07-joint-weather-index`.
+although its operational identifiers retain v1.0 and the PDF initial identifier is v1.1.
+Those identifiers are preserved without relabeling.
+Roster, base-weight
+or other fixed-parameter changes require certified amendment authority.
+Original source fixtures remain under `data/records/2026-10-07-joint-weather-index`.
 
 `kalshi-index-nbh-proxy-v1/recent-innovation-v2` replaces v1's fixed three-hour decay by a per-city gain and decay fitted on past index minutes and NBH guidance (`src/weather-index-innovation-fit.json`, refit with `scripts/hourly-index-backtest.mjs --fit`). On 29 held-out days it lowered mean CRPS from 1.021 F to 0.974 F against v1; see `data/records/2026-10-15-hourly-index-innovation`. It starts ungraded, so the desk's admission rule applies to it as to any new model.
 

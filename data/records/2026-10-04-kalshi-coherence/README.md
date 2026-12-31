@@ -1,10 +1,18 @@
 # Kalshi coherence engine, 2026-10-04 (research and shadow only)
 
-Thesis: Kalshi's markets are linked prices. Each live bid-ask is a local section (SignCell: bid = support for yes,
-1 - ask = support for no); the sections over a family of related contracts must glue into one joint distribution.
-Where they do not (the "both" corner: a Dutch book), a portfolio of takes has a guaranteed payoff. Gluing is an LP
-(`src/coherence.mjs`): the margin LP finds the deepest global section; the take LP (its Farkas dual) finds the
-fee- and depth-aware portfolio. LP solver: `src/simplex.mjs` (own dense two-phase simplex; no install).
+Thesis: Kalshi's markets are linked prices.
+Each live bid-ask is a local section (SignCell:
+bid = support for yes,
+1 - ask = support for no);
+the sections over a family of related contracts must glue into one joint distribution.
+Where they do not (the "both" corner:
+a Dutch book), a portfolio of takes has a guaranteed payoff.
+Gluing is an LP (`src/coherence.mjs`):
+the margin LP finds the deepest global section;
+the take LP (its Farkas dual) finds the fee- and depth-aware portfolio.
+LP solver:
+`src/simplex.mjs` (own dense two-phase simplex;
+no install).
 
 ## Families implemented (`src/coherence-families.mjs`)
 1. interval-ladder: brackets of one event partition the line, ">= X" prices monotone (cell containment). Subjects are

@@ -9,15 +9,17 @@ beyond Kalshi's own price at start - 60 min?  Read-only public data; no orders.
 ## Universe
 - NFL and NCAAF (FBS): games with start Aug 28 - Oct 6 2026. MLB: Jul 1 - Oct 6 2026.
 - Kalshi series KXNFLTOTAL, KXNCAAFTOTAL, KXMLBTOTAL (market ticker suffix N = total >= N, floor_strike N-0.5).
-- Outdoor only: ESPN `competitions[0].venue.indoor` false AND, for MLB, venue not a retractable-roof or dome park
-  (HOU, ARI, MIA, MIL, SEA, TEX, TOR, TB). Roof status is unknown for those, so they are excluded from the primary
-  sample and reported as a sensitivity row.
+- Outdoor only:
+  ESPN `competitions[0].venue.indoor` false AND, for MLB, venue not a retractable-roof or dome park (HOU, ARI, MIA, MIL, SEA, TEX, TOR, TB).
+  Roof status is unknown for those,
+  so they are excluded from the primary sample and reported as a sensitivity row.
 - Game must have a ladder of >= 3 rungs with two-sided quotes at the entry minute and a settled result.
 
 ## Features (tradable)
 Open-Meteo previous-runs API, `*_previous_day1` hourly variables (forecast issued about 24 h before the target hour),
-units mph / deg F / mm, UTC. Window = mean (wind, gust, temp) and sum (precip) over the hours from the start hour
-through start + 3 h (NFL/NCAAF) or start + 2 h (MLB). Venue lat/lon from a static table (city / stadium centre).
+units mph / deg F / mm, UTC.
+Window = mean (wind, gust, temp) and sum (precip) over the hours from the start hour through start + 3 h (NFL/NCAAF) or start + 2 h (MLB).
+Venue lat/lon from a static table (city / stadium centre).
 The Open-Meteo archive (reanalysis) at the same window is a sanity check only, never used for a rule.
 
 ## Market-implied median
@@ -26,9 +28,10 @@ At the last candle with end <= start - 60 min (and >= start - 180 min) take each
 strike where P crosses 0.5, linear interpolation. Dependent variable `resid = actual total - median`.
 
 ## Regression (descriptive, per sport)
-OLS `resid ~ 1 + wind + gust + precip + temp` and single-feature fits; SEs clustered by game (identical to HC1
-since one row per game) and, as a second report, clustered by venue. No selection among specifications: all
-reported.
+OLS `resid ~ 1 + wind + gust + precip + temp` and single-feature fits;
+SEs clustered by game (identical to HC1 since one row per game) and, as a second report, clustered by venue.
+No selection among specifications:
+all reported.
 
 ## Trading rules (fixed now; thresholds from physics, not from the data)
 Rung = the ladder strike whose mid is closest to 0.5 at the entry minute. Entry price is the ask of the side bought
@@ -56,8 +59,12 @@ standard error (rows are one per game) and a count. A rule is "supported" only i
 - Kalshi: settled markets per series; actual total = market `expiration_value` (equals the ESPN score sum for every matched game, the match key);
   1-minute candles for start-180..start-60 min, last two-sided candle at or before start - 60 min, required to be within 60 min of it.
   Kalshi paced at 450 ms; no 429 occurred.
-- Event join: ticker date (ET) + total equality + team-name/abbreviation score. Ambiguous or unmatched events (mostly FCS games that Kalshi lists and ESPN
-  FBS scoreboard lacks) dropped: NFL 75/80, NCAAF 387/656, MLB 806/814 matched; of those priced and outdoor: NFL 57, NCAAF 377, MLB 589 (590 with roof list).
+- Event join:
+  ticker date (ET) + total equality + team-name/abbreviation score.
+  Ambiguous or unmatched events (mostly FCS games that Kalshi lists and ESPN FBS scoreboard lacks) dropped:
+  NFL 75/80, NCAAF 387/656, MLB 806/814 matched;
+  of those priced and outdoor:
+  NFL 57, NCAAF 377, MLB 589 (590 with roof list).
 - Venue coordinates: ESPN venue city/state geocoded with Open-Meteo geocoding (GeoNames), i.e. city centre, not stadium centre (error a few km, below the
   ~10 km model grid); 189 venues, all resolved, table committed in `src/venue-coords.json` with the source tag. No stadium-orientation data (MLB wind-to-CF not used).
 - Weather: Open-Meteo previous-runs API `*_previous_day1` (tradable, issued about 24 h before), window mean from the start hour over 3 h (football) or 2 h (MLB);
@@ -66,8 +73,10 @@ standard error (rows are one per game) and a count. A rule is "supported" only i
 - Entry quote is the last two-sided candle <= start-60 and >= start-120 min; the ladder median is from the same candles.
 
 ## Results (raw output of `weather-totals-study.mjs analyze`)
-Regression coefficient units: points (football) or runs (MLB) of (actual total - market-implied median) per mph, mm or deg F. Cell format in the rule
-table: n / mean net P&L per contract (SE across games). "baseline" = the same side on the nearest-to-50% rung over ALL games of that sport.
+Regression coefficient units:
+points (football) or runs (MLB) of (actual total - market-implied median) per mph, mm or deg F. Cell format in the rule table:
+n / mean net P&L per contract (SE across games).
+"baseline" = the same side on the nearest-to-50% rung over ALL games of that sport.
 
 ## Sample
 
@@ -279,25 +288,38 @@ Feature distribution (forecast window): nfl: wind p50 6.0 p90 10.8, gust p90 18.
   only |t|>2 result (-0.19 runs/mm, SE 0.06, t=-3.1, 8 games with >=2 mm; it is one of ~20 coefficients tested, no multiplicity correction, and the
   archive version has t=-1.7); MLB wind -0.07 runs/mph (SE 0.05) and temperature +0.009 runs/F (SE 0.018) show no effect. The archive-reanalysis sanity regressions show
   no wind effect at all, so the marginal football-wind sign is not corroborated.
-- Pre-registered rules: the thresholds fired seldom because Aug 28-Oct 6 is calm (forecast wind p90 about 11 mph, only 11 football games met R1, 19 MLB games R2,
-  8 MLB games R4). R1 football n=11, net +0.029 (SE 0.154); R2 MLB n=19, net -0.054 (SE 0.115) (holdout Sep+Oct n=17, -0.113); R3 MLB (hot, buy YES) n=145,
-  net +0.040 (SE 0.041), holdout Sep+Oct +0.046 (SE 0.068), train +0.037 (SE 0.052); R4 MLB n=8, +0.226 (SE 0.163). No rule reaches 2 SE pooled. Per the
-  pre-registered criterion no rule is supported.
+- Pre-registered rules:
+  the thresholds fired seldom because Aug 28-Oct 6 is calm (forecast wind p90 about 11 mph, only 11 football games met R1, 19 MLB games R2,
+  8 MLB games R4).
+  R1 football n=11, net +0.029 (SE 0.154);
+  R2 MLB n=19, net -0.054 (SE 0.115) (holdout Sep+Oct n=17, -0.113);
+  R3 MLB (hot, buy YES) n=145,
+  net +0.040 (SE 0.041), holdout Sep+Oct +0.046 (SE 0.068), train +0.037 (SE 0.052);
+  R4 MLB n=8, +0.226 (SE 0.163).
+  No rule reaches 2 SE pooled.
+  Per the pre-registered criterion no rule is supported.
 - Side finding (not pre-registered, unconditioned): buying NO on the nearest-to-50% rung of every NCAAF game lost -0.077 per contract (SE 0.026) net, NFL
   +0.002 (0.067), because the realised total ran about 1.1 points above the market median in football (SE 0.69); that is a level effect, not a weather effect.
-- Plain answer: in this sample the weather forecast does not add measurable information beyond Kalshi's start-60 price for football totals, and in MLB only
-  rain shows a total-reducing signal, too rare (8 games) to trade. The test is underpowered for the windy tail (the cases that matter): to detect 3 points
-  at 15 mph needs the NFL/NCAAF November-December windy games, which this window lacks. Rerun the same script after the season supplies windy and cold games;
+- Plain answer:
+  in this sample the weather forecast does not add measurable information beyond Kalshi's start-60 price for football totals, and in MLB only rain shows a total-reducing signal, too rare (8 games) to trade.
+  The test is underpowered for the windy tail (the cases that matter):
+  to detect 3 points at 15 mph needs the NFL/NCAAF November-December windy games, which this window lacks.
+  Rerun the same script after the season supplies windy and cold games;
   nothing here needs to change in the rules.
 
 ## Forward hypotheses (committed 2026-10-07, before any later game)
 
-1. **Re-run the four weather rules unchanged after December 2026.** The windy and cold games will then
-   exist. The rules are fixed above.
-2. **NCAAF overs (post hoc, so forward only).** Aug 28–Oct 6 college totals ran about 1.1 points over
-   the market-implied median: buying NO on the rung nearest 50% lost 7.7¢ ± 2.6. This was found by
-   inspection, so it is a hypothesis only.
-   - **Rule O1:** for every FBS game from 2026-10-08, buy YES at the ask on the `KXNCAAFTOTAL` rung
-     whose mid at start − 60 min is nearest 0.50. One entry per game; hold to settlement.
+1. **Re-run the four weather rules unchanged after December 2026.**
+   The windy and cold games will then exist.
+   The rules are fixed above.
+2. **NCAAF overs (post hoc, so forward only).**
+   Aug 28–Oct 6 college totals ran about 1.1 points over the market-implied median:
+   buying NO on the rung nearest 50% lost 7.7¢ ± 2.6.
+   This was found by inspection,
+   so it is a hypothesis only.
+   - **Rule O1:**
+     for every FBS game from 2026-10-08, buy YES at the ask on the `KXNCAAFTOTAL` rung whose mid at start − 60 min is nearest 0.50.
+     One entry per game;
+     hold to settlement.
    - **Fees:** taker fee 0.07 × fee_multiplier × P × (1 − P).
    - **Verdict:** after 150 games, mean net > 0 with t > 2, jackknife by game. Otherwise drop it.

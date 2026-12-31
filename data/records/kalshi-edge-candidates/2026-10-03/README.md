@@ -8,8 +8,12 @@ A candidate lane is a (family, horizon, price bucket, side, mode) whose TEST-hal
 
 ## Top 15 by test-half lower bound
 
-1. **category:Economics** 1h YES maker 81-90c
-   About 1h before close, in any Economics market, buy YES by resting an order at your own side of the spread (maker; assumes it fills) when the price you pay is 81-90c. Held-out half: it paid 100.0% of the time over 35 distinct events (Wilson low 90.1%) against an average cost of 85.9c plus 0.01c fee -> EV +14.14c per contract, lower bound +4.24c. Fit half: EV +0.21c over 14 events.
+1. **category:Economics** 1h YES maker 81-90c About 1h before close, in any Economics market, buy YES by resting an order at your own side of the spread (maker;
+   assumes it fills) when the price you pay is 81-90c.
+   Held-out half:
+   it paid 100.0% of the time over 35 distinct events (Wilson low 90.1%) against an average cost of 85.9c plus 0.01c fee -> EV +14.14c per contract, lower bound +4.24c.
+   Fit half:
+   EV +0.21c over 14 events.
 
 2. **KXNCAA*** 1h NO maker 91-95c
    About 1h before close, in a market in the KXNCAA* family, buy NO by resting an order at your own side of the spread (maker; assumes it fills) when the price you pay is 91-95c. Held-out half: it paid 99.1% of the time over 130 distinct events (Wilson low 95.6%) against an average cost of 92.7c plus 0.02c fee -> EV +6.44c per contract, lower bound +2.92c. Fit half: EV +5.04c over 123 events.
@@ -17,26 +21,50 @@ A candidate lane is a (family, horizon, price bucket, side, mode) whose TEST-hal
 3. **category:Sports** 2h YES maker 81-90c
    About 2h before close, in any Sports market, buy YES by resting an order at your own side of the spread (maker; assumes it fills) when the price you pay is 81-90c. Held-out half: it paid 91.6% of the time over 394 distinct events (Wilson low 88.4%) against an average cost of 85.6c plus 0.02c fee -> EV +6.02c per contract, lower bound +2.86c. Fit half: EV +7.05c over 441 events.
 
-4. **category:Sports** 24h YES maker 11-20c
-   About 24h before close, in any Sports market, buy YES by resting an order at your own side of the spread (maker; assumes it fills) when the price you pay is 11-20c. Held-out half: it paid 20.8% of the time over 485 distinct events (Wilson low 17.4%) against an average cost of 15.4c plus 0.02c fee -> EV +5.39c per contract, lower bound +2.01c. Fit half: EV +0.30c over 708 events.
+4. **category:Sports** 24h YES maker 11-20c About 24h before close, in any Sports market, buy YES by resting an order at your own side of the spread (maker;
+   assumes it fills) when the price you pay is 11-20c.
+   Held-out half:
+   it paid 20.8% of the time over 485 distinct events (Wilson low 17.4%) against an average cost of 15.4c plus 0.02c fee -> EV +5.39c per contract, lower bound +2.01c.
+   Fit half:
+   EV +0.30c over 708 events.
 
-5. **category:Economics** 1h NO maker 66-80c
-   About 1h before close, in any Economics market, buy NO by resting an order at your own side of the spread (maker; assumes it fills) when the price you pay is 66-80c. Held-out half: it paid 91.7% of the time over 30 distinct events (Wilson low 76.5%) against an average cost of 74.5c plus 0.01c fee -> EV +17.17c per contract, lower bound +2.00c. Fit half: EV +27.14c over 13 events.
+5. **category:Economics** 1h NO maker 66-80c About 1h before close, in any Economics market, buy NO by resting an order at your own side of the spread (maker;
+   assumes it fills) when the price you pay is 66-80c.
+   Held-out half:
+   it paid 91.7% of the time over 30 distinct events (Wilson low 76.5%) against an average cost of 74.5c plus 0.01c fee -> EV +17.17c per contract, lower bound +2.00c.
+   Fit half:
+   EV +27.14c over 13 events.
 
-6. **category:Sports** 24h YES maker 21-35c
-   About 24h before close, in any Sports market, buy YES by resting an order at your own side of the spread (maker; assumes it fills) when the price you pay is 21-35c. Held-out half: it paid 33.2% of the time over 643 distinct events (Wilson low 29.6%) against an average cost of 27.6c plus 0.03c fee -> EV +5.51c per contract, lower bound +1.98c. Fit half: EV +0.51c over 823 events.
+6. **category:Sports** 24h YES maker 21-35c About 24h before close, in any Sports market, buy YES by resting an order at your own side of the spread (maker;
+   assumes it fills) when the price you pay is 21-35c.
+   Held-out half:
+   it paid 33.2% of the time over 643 distinct events (Wilson low 29.6%) against an average cost of 27.6c plus 0.03c fee -> EV +5.51c per contract, lower bound +1.98c.
+   Fit half:
+   EV +0.51c over 823 events.
 
-7. **category:Financials** 1h NO maker 66-80c
-   About 1h before close, in any Financials market, buy NO by resting an order at your own side of the spread (maker; assumes it fills) when the price you pay is 66-80c. Held-out half: it paid 88.0% of the time over 46 distinct events (Wilson low 75.6%) against an average cost of 73.8c plus 0.00c fee -> EV +14.29c per contract, lower bound +1.89c. Fit half: EV +9.81c over 36 events.
+7. **category:Financials** 1h NO maker 66-80c About 1h before close, in any Financials market, buy NO by resting an order at your own side of the spread (maker;
+   assumes it fills) when the price you pay is 66-80c.
+   Held-out half:
+   it paid 88.0% of the time over 46 distinct events (Wilson low 75.6%) against an average cost of 73.8c plus 0.00c fee -> EV +14.29c per contract, lower bound +1.89c.
+   Fit half:
+   EV +9.81c over 36 events.
 
 8. **KXNCAA*** 1h YES maker 91-95c
    About 1h before close, in a market in the KXNCAA* family, buy YES by resting an order at your own side of the spread (maker; assumes it fills) when the price you pay is 91-95c. Held-out half: it paid 100.0% of the time over 70 distinct events (Wilson low 94.8%) against an average cost of 93.0c plus 0.03c fee -> EV +6.98c per contract, lower bound +1.78c. Fit half: EV +4.48c over 72 events.
 
-9. **category:Financials** 1h NO maker 51-65c
-   About 1h before close, in any Financials market, buy NO by resting an order at your own side of the spread (maker; assumes it fills) when the price you pay is 51-65c. Held-out half: it paid 73.5% of the time over 49 distinct events (Wilson low 59.7%) against an average cost of 58.2c plus 0.00c fee -> EV +15.30c per contract, lower bound +1.57c. Fit half: EV +11.73c over 33 events.
+9. **category:Financials** 1h NO maker 51-65c About 1h before close, in any Financials market, buy NO by resting an order at your own side of the spread (maker;
+   assumes it fills) when the price you pay is 51-65c.
+   Held-out half:
+   it paid 73.5% of the time over 49 distinct events (Wilson low 59.7%) against an average cost of 58.2c plus 0.00c fee -> EV +15.30c per contract, lower bound +1.57c.
+   Fit half:
+   EV +11.73c over 33 events.
 
-10. **series:KXITFWMATCH** 1h YES maker 36-50c
-   About 1h before close, in a KXITFWMATCH market, buy YES by resting an order at your own side of the spread (maker; assumes it fills) when the price you pay is 36-50c. Held-out half: it paid 58.8% of the time over 34 distinct events (Wilson low 42.2%) against an average cost of 40.8c plus 0.00c fee -> EV +18.07c per contract, lower bound +1.47c. Fit half: EV +2.39c over 22 events.
+10. **series:KXITFWMATCH** 1h YES maker 36-50c About 1h before close, in a KXITFWMATCH market, buy YES by resting an order at your own side of the spread (maker;
+    assumes it fills) when the price you pay is 36-50c.
+    Held-out half:
+    it paid 58.8% of the time over 34 distinct events (Wilson low 42.2%) against an average cost of 40.8c plus 0.00c fee -> EV +18.07c per contract, lower bound +1.47c.
+    Fit half:
+    EV +2.39c over 22 events.
 
 11. **category:Sports** 1h YES maker 81-90c
    About 1h before close, in any Sports market, buy YES by resting an order at your own side of the spread (maker; assumes it fills) when the price you pay is 81-90c. Held-out half: it paid 90.1% of the time over 444 distinct events (Wilson low 86.9%) against an average cost of 85.4c plus 0.02c fee -> EV +4.59c per contract, lower bound +1.45c. Fit half: EV +3.22c over 429 events.

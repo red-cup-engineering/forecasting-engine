@@ -1,73 +1,71 @@
 # Hourly index station lattice
 
-Does a physical model of Kalshi's hourly temperature index, fed the stations'
-own readings, know the settlement better than the market does, and is that
-worth resting quotes on?
+Does a physical model of Kalshi's hourly temperature index, fed the stations' own readings, know the settlement better than the market does, and is that worth resting quotes on?
 
 ## Data
 
 All from public sources, fetched by the scripts here into `data/` (not
 tracked; the scripts reproduce it):
 
-- **Index history.** Kalshi's per-minute city index with every member
-  station's reading and its receipt time (`live_data/weather/{city}?detailed=true`),
+- **Index history.**
+  Kalshi's per-minute city index with every member station's reading and its receipt time (`live_data/weather/{city}?detailed=true`),
   2026-09-01..10-16, four cities (`fetch-index-history.mjs`).
-- **Calibrations.** Each city's published offsets and reference
-  (`live_data/weather/{city}/calibrations`).
-- **Guidance.** NOAA's LAMP station guidance from the Iowa Environmental
-  Mesonet archive (`fetch-lamp-history.mjs`). The archive keeps 6-hourly runs
-  beyond about a week; live operation reads the hourly runs from NOMADS.
-- **Markets.** Every settled hourly ladder and its trades in October
-  (`fetch-hourly-trades.mjs`).
+- **Calibrations.**
+  Each city's published offsets and reference (`live_data/weather/{city}/calibrations`).
+- **Guidance.**
+  NOAA's LAMP station guidance from the Iowa Environmental Mesonet archive (`fetch-lamp-history.mjs`).
+  The archive keeps 6-hourly runs beyond about a week;
+  live operation reads the hourly runs from NOMADS.
+- **Markets.**
+  Every settled hourly ladder and its trades in October (`fetch-hourly-trades.mjs`).
 
 ## What the data showed
 
-- **The index law is exact.** The calibration offsets, over the members
-  accepted that minute, reproduce every published minute (99.98%
-  exactly, the rest by a 0.01 °F rounding tie). Missing members
-  (LaGuardia 8.5% of NYC minutes) and the METAR fallback in tenths
-  (DuPage, 17% of Chicago minutes) change the index by several of its
-  own steps, so the model uses the law, not a plain mean.
-- **Every ladder settles on the close minute.** All 1,466 October ladders
-  agree with the published value at exactly their close time.
-- **A METAR fallback carries the METAR's receipt time**, up to an hour
-  before the minute it fills. Replaying by that time showed the model the
-  future. A fallback can only be known once its minute becomes official.
-- **Volatility follows the hour and clusters.** Ten-minute station changes
-  run 0.38 °C rms at night and 0.61 °C at midday, and about one in a hundred
-  is two degrees or more, which a constant Gaussian calls impossible.
+- **The index law is exact.**
+  The calibration offsets, over the members accepted that minute, reproduce every published minute (99.98%
+  exactly, the rest by a 0.01 °F rounding tie).
+  Missing members (LaGuardia 8.5% of NYC minutes) and the METAR fallback in tenths (DuPage, 17% of Chicago minutes) change the index by several of its own steps, so the model uses the law, not a plain mean.
+- **Every ladder settles on the close minute.**
+  All 1,466 October ladders agree with the published value at exactly their close time.
+- **A METAR fallback carries the METAR's receipt time**, up to an hour before the minute it fills.
+  Replaying by that time showed the model the future.
+  A fallback can only be known once its minute becomes official.
+- **Volatility follows the hour and clusters.**
+  Ten-minute station changes run 0.38 °C rms at night and 0.61 °C at midday, and about one in a hundred is two degrees or more, which a constant Gaussian calls impossible.
 
 ## Model
 
 `src/weather-index-lattice.mjs` (forecasting 0.6.0) has three parts:
 
-- **Filter.** A grid filter tracks each station's latent temperature behind
-  its rounded readings.
-- **Prediction.** The shared regional shock is integrated by Gauss–Hermite,
-  and the stations are convolved exactly into the sum of accepted readings in
-  tenths. The index law maps that sum to the published value.
-- **Drift and volatility.** The expected change is a least-squares regression
-  on three predictors: the stations' trend, the diurnal climatology and LAMP's
-  forecast change. Volatility scales by the hour's climatology and the last
-  hour's, with lognormal regimes for the tails.
+- **Filter.**
+  A grid filter tracks each station's latent temperature behind its rounded readings.
+- **Prediction.**
+  The shared regional shock is integrated by Gauss–Hermite,
+  and the stations are convolved exactly into the sum of accepted readings in tenths.
+  The index law maps that sum to the published value.
+- **Drift and volatility.**
+  The expected change is a least-squares regression on three predictors:
+  the stations' trend, the diurnal climatology and LAMP's forecast change.
+  Volatility scales by the hour's climatology and the last hour's, with lognormal regimes for the tails.
 
-`fit-lattice.mjs` fits on September and scores October. The drift
-regression is fitted first. The variances are then chosen by coordinate
-descent on the log likelihood of the published index.
+`fit-lattice.mjs` fits on September and scores October.
+The drift regression is fitted first.
+The variances are then chosen by coordinate descent on the log likelihood of the published index.
 
 ## Against the market
 
-`compare-market.mjs` replays October. Each station reading reaches the model
+`compare-market.mjs` replays October.
+Each station reading reaches the model
 when Kalshi received it, and every trade is scored on its settled outcome.
-`stack-market.mjs` fits the maker's fair value on October 1–8 and scores it on
-October 9–16. The fair value is a logistic stacking of the model and the
-market's previous trade, per lead.
+`stack-market.mjs` fits the maker's fair value on October 1–8 and scores it on October 9–16.
+The fair value is a logistic stacking of the model and the market's previous trade, per lead.
 
-It also fits the margin: the one that earned most when quoting at fair minus
-it against the takers who disagreed with it. Hourly series charge makers no
-fee. The maker column assumes the quote stood first in its queue, so it is an
-upper bound, not an expectation. The log loss columns are per contract, on
-October 9–16.
+It also fits the margin:
+the one that earned most when quoting at fair minus it against the takers who disagreed with it.
+Hourly series charge makers no fee.
+The maker column assumes the quote stood first in its queue,
+so it is an upper bound, not an expectation.
+The log loss columns are per contract, on October 9–16.
 
 | City | Lead (min) | Model | Market (previous trade) | Stacked | Margin | Maker, Oct 9–16 |
 |---|---|---|---|---|---|---|
@@ -98,20 +96,17 @@ October 9–16.
 
 ## Findings
 
-- **Within ten minutes of the close the model adds information the market
-  has not priced.** The stacked fair value matches or beats the previous
-  trade in every city, and in NYC under 20 minutes it beats the trade price
-  itself (0.215 against 0.223). Its weight falls toward zero by 30 minutes
-  out, where the market's own forecasts carry the price, and the fair value
-  becomes the market's.
+- **Within ten minutes of the close the model adds information the market has not priced.**
+  The stacked fair value matches or beats the previous trade in every city, and in NYC under 20 minutes it beats the trade price itself (0.215 against 0.223).
+  Its weight falls toward zero by 30 minutes out, where the market's own forecasts carry the price, and the fair value becomes the market's.
 - **Resting at the fitted margins earned in most lead buckets out of sample.**
   It lost in LA under 10 minutes, Chicago 10–20 minutes and LA 20–30 minutes.
-  The coastal LA index is the hardest: its stations swing with the marine
-  layer, and the model's log loss there is the worst of the four.
-- **Next is the live shadow.** The real queue share decides how much of this
-  bound is cash. The live shadow measures it: the market maker
-  (`kalshi-services-section` `weather-market-maker`) rests these quotes
-  virtually in the live books and fills them from the live takes.
+  The coastal LA index is the hardest:
+  its stations swing with the marine layer, and the model's log loss there is the worst of the four.
+- **Next is the live shadow.**
+  The real queue share decides how much of this bound is cash.
+  The live shadow measures it:
+  the market maker (`kalshi-services-section` `weather-market-maker`) rests these quotes virtually in the live books and fills them from the live takes.
 
 ## Reproduce
 
@@ -127,8 +122,7 @@ node scripts/derive-fits.mjs
 
 `derive-fits.mjs` writes what the live market maker reads:
 - the city fits, in forecasting `src/weather-index-lattice-fit.json`;
-- the lead policies (stacking and margin), in Kalshi
-  `content/config/weather-market-making.json`.
+- the lead policies (stacking and margin), in Kalshi `content/config/weather-market-making.json`.
 
 ## Fair value given the fill (2026-10-17)
 
@@ -153,13 +147,11 @@ remaining errors.
 
 ## Fair value is the weather (2026-10-17, later)
 
-Stacking with the market, even per taker side, gave the station model almost
-no weight beyond 10–20 minutes. The desk then priced off the market and bought
-long shots the weather had already ruled out. `calibrate-model.mjs` replaces
-it: per lead and quote side, the model's q is calibrated monotonically on the
-fills of that side, with evidence counted in distinct ladders (Jeffreys
-posterior). A band of q quotes only where its margin held up in two-fold
-cross-validation.
+Stacking with the market, even per taker side, gave the station model almost no weight beyond 10–20 minutes.
+The desk then priced off the market and bought long shots the weather had already ruled out.
+`calibrate-model.mjs` replaces it:
+per lead and quote side, the model's q is calibrated monotonically on the fills of that side, with evidence counted in distinct ladders (Jeffreys posterior).
+A band of q quotes only where its margin held up in two-fold cross-validation.
 
 Where the model puts a strike out of reach (q < .01), takers buying YES lost
 3–5¢ a contract in every city, and selling to them held up at nearly every

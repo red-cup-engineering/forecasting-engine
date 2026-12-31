@@ -1,7 +1,8 @@
 # KXRAIN mid-bin returns, 2026-10-10
 
-What taking each side of a Kalshi daily-rain market returned, binned by the market's mid at the lane's day-before
-decision times, on Kalshi's own settled results. Public data only: no account, no orders.
+What taking each side of a Kalshi daily-rain market returned, binned by the market's mid at the lane's day-before decision times, on Kalshi's own settled results.
+Public data only:
+no account, no orders.
 
 - Inputs: the 2026-10-04 weather-coverage record's public fetches (`scripts/fetch_settled.py KXRAIN`,
   `scripts/fetch_candles.py KXRAIN`, into its git-ignored `data/`), re-run 2026-10-10.

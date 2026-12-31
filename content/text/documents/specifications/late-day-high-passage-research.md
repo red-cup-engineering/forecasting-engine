@@ -139,246 +139,205 @@ Reuse weather-engine's rulesHash, station-observations, climate-report evidence,
 
 ## October 11 continuation: modal reachability, regional transitions and evidence order
 
-The sharpened hypothesis is not merely about late-afternoon timing. Incoming fronts,
-convective outflow, cloud clearance, radiative inversions, downslope warming and
-marine/lake influences can change which temperature trajectories remain physically
-admissible. A regional event has four distinct interpretations:
+The sharpened hypothesis is not merely about late-afternoon timing.
+Incoming fronts,
+convective outflow, cloud clearance, radiative inversions, downslope warming and marine/lake influences can change which temperature trajectories remain physically admissible.
+A regional event has four distinct interpretations:
 
-1. **Physical observation.** A measured temperature spike can strengthen the
-   lower bound on the underlying day's maximum, provided that the source and
-   measurement rules truly align with that underlying maximum.
-2. **Dynamic reachability.** An independently justified model of all allowed
-   future trajectories could exclude or entail some final highs. Its proof
-   is only as sound as that model and its validity window.
-3. **Probabilistic update.** A cooling front may make further highs very unlikely
-   without making them impossible. Warmer air may make one likely without
-   making it necessary.
-4. **Concurrent market game.** Other participants can observe the same event,
-   modify quotes and decide when to take our passive orders; a forecast gain
-   is not automatically a profitable execution edge.
+1. **Physical observation.**
+   A measured temperature spike can strengthen the lower bound on the underlying day's maximum, provided that the source and measurement rules truly align with that underlying maximum.
+2. **Dynamic reachability.**
+   An independently justified model of all allowed future trajectories could exclude or entail some final highs.
+   Its proof is only as sound as that model and its validity window.
+3. **Probabilistic update.**
+   A cooling front may make further highs very unlikely without making them impossible.
+   Warmer air may make one likely without making it necessary.
+4. **Concurrent market game.**
+   Other participants can observe the same event,
+   modify quotes and decide when to take our passive orders;
+   a forecast gain is not automatically a profitable execution edge.
 
 ### Modal inference is not a probability, nor a bilattice charge
 
-Let W_t be the *nonempty* set of future histories compatible with what was
-actually received at issuance time t, a specified source and a specified
-transition model. For a binary payout event B:
+Let W_t be the *nonempty* set of future histories compatible with what was actually received at issuance time t, a specified source and a specified transition model.
+For a binary payout event B:
 
     Box(B)     iff every w in W_t resolves B true.
     Box(not B) iff every w in W_t resolves B false.
     Diamond(B) iff some w in W_t resolves B true.
 
 If contradictory premises make W_t empty, do not conclude every proposition.
-Instead retain the independent positive and negative witnesses and mark a
-conflict. This is the non-explosive discipline of FOUR, not classical
-vacuous entailment.
+Instead retain the independent positive and negative witnesses and mark a conflict.
+This is the non-explosive discipline of FOUR, not classical vacuous entailment.
 
-Obsmetrologia already defines Charge and its two orders in
-Obsmetrologia/Language/Positing/Charge.lean; its modal structure exists in
-Obsmetrologia/Closure/Modal.lean and
-Obsmetrologia/Language/Positing/ModalKripkeFourValued.lean.
-No parallel FOUR implementation or faux proved-JavaScript theorem belongs
-in the Kalshi repo. The market science layer produces compatible independent
-{for,against} witnesses, the existing SignCell carries them, and venue rules
-supply the precise payout interpretation.
+Obsmetrologia already defines Charge and its two orders in Obsmetrologia/Language/Positing/Charge.lean;
+its modal structure exists in Obsmetrologia/Closure/Modal.lean and Obsmetrologia/Language/Positing/ModalKripkeFourValued.lean.
+No parallel FOUR implementation or faux proved-JavaScript theorem belongs in the Kalshi repo.
+The market science layer produces compatible independent
+{for,against} witnesses, the existing SignCell carries them, and venue rules supply the precise payout interpretation.
 
-A lower bound on the *authoritative* final maximum is monotonic: once the
-final maximum must be at least 91 F, the interval up to 90 F is impossible
-and a strict-above-90-F bracket necessary, conditional on the bound. A proxy
-NWS observation during a TWC-settled market does NOT establish that same
-premise; its conclusion is kept in a separate proxy-conditional slot.
+A lower bound on the *authoritative* final maximum is monotonic:
+once the final maximum must be at least 91 F, the interval up to 90 F is impossible
+and a strict-above-90-F bracket necessary, conditional on the bound.
+A proxy NWS observation during a TWC-settled market does NOT establish that same premise;
+its conclusion is kept in a separate proxy-conditional slot.
 
 A rapid 20 F cooling is NOT a proof that a further high is unreachable.
-For example, a purported maximum future heating rate r could imply
-T(s) <= T(t) + r*(s-t), and thus an upper bound on remaining temperatures,
-only if that rate is a sound bound on *all admissible futures*, not an
-empirical 95th percentile or a model average. This illustrates the desired
-future proof-bearing physical transition relation; no such certified
-rate bound is presently claimed.
+For example, a purported maximum future heating rate r could imply T(s) <= T(t) + r*(s-t), and thus an upper bound on remaining temperatures,
+only if that rate is a sound bound on *all admissible futures*, not an empirical 95th percentile or a model average.
+This illustrates the desired future proof-bearing physical transition relation;
+no such certified rate bound is presently claimed.
 
-The evidence order is the order of disclosed witnesses, not an operation
-that overwrites earlier contradictions. At every clock we distinguish
-observedAt (physical event), availableAt (first accessible information),
+The evidence order is the order of disclosed witnesses, not an operation that overwrites earlier contradictions.
+At every clock we distinguish observedAt (physical event), availableAt (first accessible information),
 issuedAt (our decision), and the market's independently observed book time.
 Proof consequences are conditional on source, rule identity, station,
 date, rounding, publication, corrections and the venue's exceptional fallback.
 
 ### Source ownership, with upstream/downstream boundaries
 
-**Obsmetrologia mathematics:** lenticule-science/obsmetrologia owns
-FOUR, the knowledge/truth orders, closure and modal mathematics. No
-new Lean proof or unverified theorem was introduced this session.
+**Obsmetrologia mathematics:**
+lenticule-science/obsmetrologia owns FOUR, the knowledge/truth orders, closure and modal mathematics.
+No new Lean proof or unverified theorem was introduced this session.
 
-**Generic proof operator:** red-cup-engineering/
-prediction-market-engineering-services-section, service
-mandate-portfolio-allocation-service/src/settlement-modal.mjs, owns
-deduceSettlementInterval. It computes subset/disjointness of closed
-numeric payout intervals against signed, received settlement-bound
-premises, including compatible intersections, a non-explosion rule for
-conflicts and withholding of late-published data. It has no Kalshi,
+**Generic proof operator:**
+red-cup-engineering/
+prediction-market-engineering-services-section, service mandate-portfolio-allocation-service/src/settlement-modal.mjs, owns deduceSettlementInterval.
+It computes subset/disjointness of closed numeric payout intervals against signed, received settlement-bound premises, including compatible intersections, a non-explosion rule for conflicts and withholding of late-published data.
+It has no Kalshi,
 weather, credential, money or order logic.
 
-**Shared evidence carrier:** existing SignCell/SignChain are consumed,
-not forked. Kalshi's weather-modal-outcomes.mjs binds the contract's
-actual whole-Fahrenheit bracket through temperature-distribution.mjs,
-and passes conditional sources through deduceSettlementInterval to
-SignCell. It never merges an NWS proxy with an asserted TWC final source.
+**Shared evidence carrier:**
+existing SignCell/SignChain are consumed,
+not forked.
+Kalshi's weather-modal-outcomes.mjs binds the contract's actual whole-Fahrenheit bracket through temperature-distribution.mjs,
+and passes conditional sources through deduceSettlementInterval to SignCell.
+It never merges an NWS proxy with an asserted TWC final source.
 A merely declared input qualification is NOT authenticated provenance;
 the ordinary weather cycle supplies zero source-certified premises.
 
-**Regional weather observation:** the existing weather-relational-
-temperature.mjs now owns regionalThermalTransition, consuming exactly
-the same METAR hourly panel used by the relational temperature learner.
+**Regional weather observation:**
+the existing weather-relational-
+temperature.mjs now owns regionalThermalTransition, consuming exactly the same METAR hourly panel used by the relational temperature learner.
 For a region it compares adjacent genuinely received reporting bins,
-records per-station signed changes and source witnesses, requires a
-same-sign quorum, excludes conflicting or missing station bins, and
-rejects stale hours. Regional change is a *physical measurement
-event*, not an inferred market payout. It is carried by the existing
-weather-relational-nowcast and weather-engine archive/status path, with
-no new runtime timer, pricing surface, desk strategy or order actuator.
+records per-station signed changes and source witnesses, requires a same-sign quorum, excludes conflicting or missing station bins, and rejects stale hours.
+Regional change is a *physical measurement event*, not an inferred market payout.
+It is carried by the existing weather-relational-nowcast and weather-engine archive/status path, with no new runtime timer, pricing surface, desk strategy or order actuator.
 
-The ordinary research forecast rows now expose conditional proof
-readings for bounded high-temperature contracts; only actual
-source-qualified witness slots can yield a source-conditional deduction.
-No ordinary NWS proxy spike can induce a structural price clip in
-the Kalshi desk. All new paths return tradeEligible:false or
-orderEffect:false.
+The ordinary research forecast rows now expose conditional proof readings for bounded high-temperature contracts;
+only actual source-qualified witness slots can yield a source-conditional deduction.
+No ordinary NWS proxy spike can induce a structural price clip in the Kalshi desk.
+All new paths return tradeEligible:false or orderEffect:false.
 
 ### What should actually be measured next
 
-For each predeclared region, station and weather day, reconstruct
-station shocks with what was **available** at each time, not the final
-retrospective archive. Classify coherent warming, coherent cooling,
-mixed regime, and no information. Compare the conditional final-high
-distribution and bracket calibration before and after each regime
-change against hour-only, NBM, and current executable Kalshi
-price baselines.
+For each predeclared region, station and weather day, reconstruct station shocks with what was **available** at each time, not the final retrospective archive.
+Classify coherent warming, coherent cooling,
+mixed regime, and no information.
+Compare the conditional final-high distribution and bracket calibration before and after each regime change against hour-only, NBM, and current executable Kalshi price baselines.
 
-Keep dawn, afternoon, overnight, frontal and marine events as
-explicit strata. Cluster confidence by weather day and region:
+Keep dawn, afternoon, overnight, frontal and marine events as explicit strata.
+Cluster confidence by weather day and region:
 hourly snapshots of the same front are not independent trials.
-For economic validation, record every contemporaneous level of
-the book, queue position, quote freshness, exact fee, latency,
-adverse selection, partial fills and markout; evaluate expected net
-return **per placement** rather than per hypothetical filled contract.
+For economic validation, record every contemporaneous level of the book, queue position, quote freshness, exact fee, latency,
+adverse selection, partial fills and markout;
+evaluate expected net return **per placement** rather than per hypothetical filled contract.
 Do not promote any lane merely because its posterior is extreme.
 Predeclare the test cells and retain falsifying nontrades.
 
-This session completed durable pure inference, source-dependent
-projection and physical transition witnesses. It did NOT demonstrate
-out-of-sample alpha, implement authenticated official-source
-certification, formally prove a new Obsmetrologia theorem in Lean,
-run the full workspace integration suite, update parent gitlink
-release pins or deploy a production trading strategy. Those
-remain independent receiving and scientific gates.
+This session completed durable pure inference, source-dependent projection and physical transition witnesses.
+It did NOT demonstrate out-of-sample alpha, implement authenticated official-source certification, formally prove a new Obsmetrologia theorem in Lean,
+run the full workspace integration suite, update parent gitlink release pins or deploy a production trading strategy.
+Those remain independent receiving and scientific gates.
 
 
 ## October 12 implementation: rate-limited reachability, dual extrema, source receipts
 
-This continues the same research program, **not** a new market-maker or math
-library. The shared prediction-market engine now exports
-boundRatePathExtremum from mandate-portfolio-allocation-service/
-src/settlement-modal.mjs. It is a conditional physical/path bound:
-a finite interval for temperature at issuance, an interval for the
-maximum/minimum achieved so far, and a gap-free sequence of future
-segments with continuous rate bounds in F/hour. At each segment the
-operator integrates both lower and upper rates, bounding **every instant**
-of temperature in the segment rather than just the final hourly reading.
-Its running extremum is the maximum/minimum over the prior achieved
-extreme and the reachable segment, with an order-dual argument for lows.
+This continues the same research program, **not** a new market-maker or math library.
+The shared prediction-market engine now exports boundRatePathExtremum from mandate-portfolio-allocation-service/
+src/settlement-modal.mjs.
+It is a conditional physical/path bound:
+a finite interval for temperature at issuance, an interval for the maximum/minimum achieved so far, and a gap-free sequence of future segments with continuous rate bounds in F/hour.
+At each segment the operator integrates both lower and upper rates, bounding **every instant** of temperature in the segment rather than just the final hourly reading.
+Its running extremum is the maximum/minimum over the prior achieved extreme and the reachable segment, with an order-dual argument for lows.
 
-A result is a valid mathematical implication only under its named
-assumptions. A numerical weather forecast, empirical rate percentile,
-coherent regional transition or two endpoint METARs DO NOT alone supply
-a certified instantaneous derivative bound. If the last segment does
-not reach the climate observation window end, a rate certificate is not
-received by issuance time, or initial state contradicts the achieved
-extreme, the result is withheld. No rate-based live trading signal
+A result is a valid mathematical implication only under its named assumptions.
+A numerical weather forecast, empirical rate percentile,
+coherent regional transition or two endpoint METARs DO NOT alone supply a certified instantaneous derivative bound.
+If the last segment does not reach the climate observation window end, a rate certificate is not received by issuance time, or initial state contradicts the achieved extreme, the result is withheld.
+No rate-based live trading signal
 or actual physical-rate certificate has been established.
 
 Kalshi's weather-modal-outcomes.mjs consumes the same upstream operator
-and temperature-distribution.mjs bracket interpretation. It now
-offers modalTemperatureReading for **both** daily highs and lows;
-existing high-only exports remain backward-compatible. Three types
-of deduction remain distinct:
+and temperature-distribution.mjs bracket interpretation.
+It now offers modalTemperatureReading for **both** daily highs and lows;
+existing high-only exports remain backward-compatible.
+Three types of deduction remain distinct:
 
 - sourceConditional: an exact rule/source/station-matched
   *conditional* certificate of a final reported extreme;
 - nwsProxyConditional: a NWS observation floor for highs or ceiling
   for lows, requiring a separate unproved source-correlation assumption;
 - rateConditional: a hypothetical physical all-time-rate scenario,
-  with conservative half-degree tie uncertainty before conversion to a
-  whole-Fahrenheit payout interval. This may prove conditional necessity
-  or impossibility about the hypothetical future but has no authority
-  over the other two evidential carriers.
+  with conservative half-degree tie uncertainty before conversion to a whole-Fahrenheit payout interval.
+  This may prove conditional necessity
+  or impossibility about the hypothetical future but has no authority over the other two evidential carriers.
 
-All use the existing SignCell/FOUR witness construction. The normal
-weather-cycle path supplies no rateScenario and no source-authenticated
-verifiedSourceBounds. They are opt-in research inputs, not trusted merely
-because a caller provides a qualifier string. The live desk still sees
-only independently admitted probabilities and pre-existing structural
-kinds; it is not handed modal research witnesses as executable edges.
+All use the existing SignCell/FOUR witness construction.
+The normal weather-cycle path supplies no rateScenario and no source-authenticated verifiedSourceBounds.
+They are opt-in research inputs, not trusted merely
+because a caller provides a qualifier string.
+The live desk still sees only independently admitted probabilities and pre-existing structural kinds;
+it is not handed modal research witnesses as executable edges.
 
-Weather's TWC source reader now records a per-fetch receivedAt and
-the digest from the existing weather-universe source-address function,
-and sourceReport preserves them. Two records for the same requested
-station/date now return an explicit conflict carrying both candidates,
-not first-match-wins. Older archives that lack per-fetch clocks can use
-the (later, conservative) cycle retrievedAt, never backdate to the
-observation's physical timestamp. The published
-@red-cup-engineering/forecasting-engine/weather-settlement-source export makes
-the receipt-bearing source reader available to other consumers, instead
-of each reimplementing its own parser.
+Weather's TWC source reader now records a per-fetch receivedAt and the digest from the existing weather-universe source-address function,
+and sourceReport preserves them.
+Two records for the same requested station/date now return an explicit conflict carrying both candidates,
+not first-match-wins.
+Older archives that lack per-fetch clocks can use the (later, conservative) cycle retrievedAt, never backdate to the observation's physical timestamp.
+The published
+@red-cup-engineering/forecasting-engine/weather-settlement-source export makes the receipt-bearing source reader available to other consumers, instead of each reimplementing its own parser.
 
-**Verification boundary:** dedicated tests cover source receipt
-retention, duplicate conflict reporting, both extreme polarities,
-actual rate-horizon coverage, continuous-time duality, half-degree
-rounding uncertainty, delayed premises, wrong-source and wrong-rule
-rejection, and finite-sampled path inclusion. Local isolated JavaScript
-semantic tests with limited dependency doubles passed; an actual
-workspace Node/SignCell integration suite, physical-rate certification,
-parent release receiving, city-day historical evaluation and live
-trading deployment remain unverified. They must not be inferred from
-successful unit-level arithmetic or GitHub commits.
+**Verification boundary:**
+dedicated tests cover source receipt retention, duplicate conflict reporting, both extreme polarities,
+actual rate-horizon coverage, continuous-time duality, half-degree rounding uncertainty, delayed premises, wrong-source and wrong-rule rejection, and finite-sampled path inclusion.
+Local isolated JavaScript semantic tests with limited dependency doubles passed;
+an actual workspace Node/SignCell integration suite, physical-rate certification,
+parent release receiving, city-day historical evaluation and live trading deployment remain unverified.
+They must not be inferred from successful unit-level arithmetic or GitHub commits.
 
-**Practical next experiment:** independent reception-clocked evidence
-must tell us whether a real regional front makes the remaining daily
-high/low *probabilistically* smaller or larger before Kalshi prices
-respond, then whether a maker receives positive after-fee P&L per
-placement. Proof of a bound (conditional on assumptions) and a
-measured executable advantage are separate receiving gates.
+**Practical next experiment:**
+independent reception-clocked evidence must tell us whether a real regional front makes the remaining daily high/low *probabilistically* smaller or larger before Kalshi prices respond, then whether a maker receives positive after-fee P&L per placement.
+Proof of a bound (conditional on assumptions) and a measured executable advantage are separate receiving gates.
 
 
 ## October 12 experiment: clock-adaptive reasoning frequency
 
-Candidate resource-allocation hypothesis: keep a low-cost **hourly decision
-opportunity** normally, and request **five-minute decision opportunities from
-14:30 through 17:30** in each daily-high station's IANA local civil time.
-The mechanism is phase-conditioned information value, not a theorem that daily
-highs always occur in the afternoon. Highs can occur early, during heat
-advection, or late/overnight; a future signal-driven override should evaluate
-such exceptions on evidence. Distinguish the civil scheduling clock from the
-local-standard climate-day and the actual contract settlement clock.
+Candidate resource-allocation hypothesis:
+keep a low-cost **hourly decision opportunity** normally, and request **five-minute decision opportunities from 14:30 through 17:30** in each daily-high station's IANA local civil time.
+The mechanism is phase-conditioned information value, not a theorem that daily highs always occur in the afternoon.
+Highs can occur early, during heat advection, or late/overnight;
+a future signal-driven override should evaluate such exceptions on evidence.
+Distinguish the civil scheduling clock from the local-standard climate-day and the actual contract settlement clock.
 
 Implementation resides in the already-owning forecasting package:
 src/weather-reasoning-cadence.mjs chooses due slots by timezone,
 weather-engine.mjs gates its existing single-flight research/collector cycle,
-apps/weather.mjs exposes cadence-plan and cadence-cycle. A single external
-five-minute host tick is the intended receiver; no new ChatGPT scheduled task
-or second independent weather pipeline. The full collector is still global
-at each due instant, not yet a per-city incremental collector. Source-arrival
-timestamps must be checked independently: running an unchanged forecast five
-times is not acquiring five independent physical observations. The earliest
-source collection clock, not the later cycle completion time, determines
-whether a given five-minute slot was covered. The historical 10-minute
-after-completion host timer requires replacement by a single five-minute
-dispatcher on the actual installed release, followed by host readback. GitHub
-source is not a claim of live timer replacement.
+apps/weather.mjs exposes cadence-plan and cadence-cycle.
+A single external five-minute host tick is the intended receiver;
+no new ChatGPT scheduled task
+or second independent weather pipeline.
+The full collector is still global at each due instant, not yet a per-city incremental collector.
+Source-arrival timestamps must be checked independently:
+running an unchanged forecast five times is not acquiring five independent physical observations.
+The earliest source collection clock, not the later cycle completion time, determines whether a given five-minute slot was covered.
+The historical 10-minute after-completion host timer requires replacement by a single five-minute dispatcher on the actual installed release, followed by host readback.
+GitHub source is not a claim of live timer replacement.
 
-**Falsifiable evaluation:** record coverage, actual cycle durations,
-source freshness, model changes, city-day clustered forecast gains, quoted
-spread/fees and fill-conditioned net return for hourly-only versus
-clock-focused issuance. Compare by local solar/seasonal regime; stratify
-front-driven off-window changes, and compute incremental information gained
-per additional acquisition cost. Promote high-frequency off-window exceptions
-only if they show positive measured incremental value. A phase-triggered
-research cycle never implies certainty or permission to place an order.
+**Falsifiable evaluation:**
+record coverage, actual cycle durations,
+source freshness, model changes, city-day clustered forecast gains, quoted spread/fees and fill-conditioned net return for hourly-only versus clock-focused issuance.
+Compare by local solar/seasonal regime;
+stratify front-driven off-window changes, and compute incremental information gained per additional acquisition cost.
+Promote high-frequency off-window exceptions only if they show positive measured incremental value.
+A phase-triggered research cycle never implies certainty or permission to place an order.
